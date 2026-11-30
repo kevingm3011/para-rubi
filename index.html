@@ -63,7 +63,7 @@
             align-items: center;
             text-align: center;
             z-index: 1000;
-            padding: 30px 20px 45px;
+            padding: 76px 18px 34px;
             overflow: hidden;
             transition: opacity 0.8s ease, visibility 0.8s ease;
         }
@@ -137,24 +137,24 @@
             max-width: 760px;
             padding: 16px 22px;
             border-radius: 20px;
-            background: rgba(22, 11, 15, 0.42);
+            background: rgba(22, 11, 15, 0.48);
             backdrop-filter: blur(4px);
         }
 
         .welcome-content h1 {
-            font-size: clamp(2rem, 4.5vw, 3.1rem);
+            font-size: clamp(1.85rem, 4.5vw, 3.1rem);
             line-height: 1.18;
             margin-bottom: 10px;
             text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
         }
 
         .welcome-content p {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
         }
 
         .btn-start {
-            margin-top: 18px;
+            margin-top: 16px;
             padding: 13px 32px;
             font-size: 1.05rem;
             background-color: var(--accent-color);
@@ -204,6 +204,7 @@
             font-weight: 600;
             color: var(--accent-color);
             letter-spacing: 0.2px;
+            white-space: nowrap;
         }
         #song-title {
             font-family: var(--romantic-font);
@@ -224,6 +225,45 @@
             border-radius: 16px !important;
             border: 1px solid #e6b8c4 !important;
             white-space: nowrap;
+        }
+
+        /* En celular: reproductor arriba y compacto para no tapar el botón de entrada */
+        @media (max-width: 640px) {
+            .music-player {
+                top: 10px;
+                bottom: auto;
+                left: 50%;
+                right: auto;
+                transform: translateX(-50%);
+                width: calc(100vw - 20px);
+                max-width: 440px;
+                padding: 7px 11px;
+                gap: 7px;
+                border-radius: 26px;
+            }
+            .music-player button {
+                font-size: 1rem;
+            }
+            .music-info {
+                flex: 1;
+            }
+            .music-tag {
+                font-size: 0.78rem;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #song-title {
+                font-size: 0.86rem;
+                max-width: 100%;
+            }
+            .btn-exclusive-song {
+                font-size: 0.66rem !important;
+                padding: 4px 8px;
+            }
+            .container {
+                padding-top: 74px;
+            }
         }
 
         .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
@@ -875,7 +915,7 @@
                 fondo: "P3"
             },
             {
-                texto: "Ahora que has leído y escuchado este mensaje y reflexionado, pasemos a lo nuestro...",
+                texto: "Ahora que has leído y escuchado tu canción, pasemos a lo nuestro...",
                 fondo: ""
             }
         ];
@@ -1132,7 +1172,7 @@
             { numero: 61, texto: "Porque cada vez que debiamos despedirnos hacias todo lo posible para prolongar la despedida.", tipo: "imagen", media: "R61" },
             { numero: 62, texto: "Porque me abriste las puertas de tu hogar y es algo que hasta ahora agradezco y respeto mucho.", tipo: "imagen", media: "R62" },
             { numero: 63, texto: "Porque en cada salida a comer contigo las horas pasaban volando y se volvía el mejor plan del día.", tipo: "imagen", media: "R63" },
-            { numero: 64, texto: "Porque cada vez que paso por un restaurante rico o descubro un sitio nuevo, lo primero que pienso es en lo mucho que te gustaría ir conmigo.", tipo: "imagen", media: "R64" },
+            { numero: 64, texto: "Porque cada vez que paso por un restaurante rico o descubro un sitio nuevo, lo primero que pienso es en lo mucho que me gustaría ir contigo.", tipo: "imagen", media: "R64" },
             { numero: 65, texto: "Porque eres mi princesa bella, incluso en los días en que ni siquiera intentas arreglarte.", tipo: "imagen", media: "R65" },
             { numero: 66, texto: "Porque quiero seguir celebrando tus cumpleaños, tus victorias y también tus días más simples y cotidianos.", tipo: "imagen", media: "R66" },
             { numero: 67, texto: "Porque tu abrazo tiene el poder de calmarme el pulso y hacerme sentir en mi hogar.", tipo: "imagen", media: "R67" },
