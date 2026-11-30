@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Rubí ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,400;1,500;1,600&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --text-color: #3d2c2e;
+            --accent-color: #b56576;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --romantic-font: 'Cormorant Garamond', serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            color: var(--text-color);
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-size: 1.25rem;
+            line-height: 1.5;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #fdf6f2, #f8e6eb, #fceee3, #f5dce4);
+            background-size: 350% 350%;
+            animation: fondoDinamico 18s ease infinite;
+        }
+
+        @keyframes fondoDinamico {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1, h2, h3 {
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-weight: 600;
+        }
+
+        button, input, label {
+            font-family: 'Montserrat', sans-serif;
+            font-style: normal;
+        }
+
+        .emoji-recto {
+            font-style: normal !important;
+            font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif !important;
+            display: inline-block;
+        }
+
+        /* Pantalla de Bienvenida con Fondo Intermitente */
+        #welcome-screen {
+            position: fixed;
+            inset: 0;
+            background-color: #1a1013;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            text-align: center;
+            z-index: 1000;
+            padding: 30px 20px 45px;
+            overflow: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #welcome-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .bg-slideshow {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .bg-slide-layer {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.9s ease-in-out;
+        }
+
+        .bg-slide-layer.active {
+            opacity: 1;
+        }
+
+        .bg-slide-blur {
+            position: absolute;
+            inset: -25px;
+            width: calc(100% + 50px);
+            height: calc(100% + 50px);
+            object-fit: cover;
+            object-position: center;
+            filter: blur(18px) brightness(0.65);
+            transform: scale(1.05);
+        }
+
+        .bg-slide-main {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            z-index: 1;
+            filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.65));
+            transform: scale(0.98);
+            transition: transform 5s ease-out;
+        }
+
+        .bg-slide-layer.active .bg-slide-main {
+            transform: scale(1.01);
+        }
+
+        .welcome-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(18, 9, 12, 0.88) 0%,
+                rgba(18, 9, 12, 0.35) 45%,
+                rgba(18, 9, 12, 0.25) 100%
+            );
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 3;
+            max-width: 760px;
+            padding: 16px 22px;
+            border-radius: 20px;
+            background: rgba(22, 11, 15, 0.42);
+            backdrop-filter: blur(4px);
+        }
+
+        .welcome-content h1 {
+            font-size: clamp(2rem, 4.5vw, 3.1rem);
+            line-height: 1.18;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+        }
+
+        .welcome-content p {
+            font-size: 1.25rem;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+        }
+
+        .btn-start {
+            margin-top: 18px;
+            padding: 13px 32px;
+            font-size: 1.05rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .btn-start:hover { transform: scale(1.05); background-color: #c47284; }
+
+        /* Reproductor Flotante de Música */
+        .music-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.97);
+            padding: 10px 16px;
+            border-radius: 32px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.16);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1100;
+            border: 1px solid #eedde0;
+            max-width: calc(100vw - 30px);
+        }
+        .music-player button {
+            background: none;
+            border: none;
+            font-size: 1.15rem;
+            cursor: pointer;
+            color: var(--accent-color);
+            flex-shrink: 0;
+        }
+        .music-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 0;
+        }
+        .music-tag {
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            letter-spacing: 0.2px;
+        }
+        #song-title {
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-size: 1rem;
+            max-width: 185px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-color);
+        }
+        .btn-exclusive-song {
+            background-color: #fce8ee !important;
+            color: var(--accent-color) !important;
+            font-size: 0.72rem !important;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 16px !important;
+            border: 1px solid #e6b8c4 !important;
+            white-space: nowrap;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+
+        /* Diapositivas Tipo Página (Saludo, Papa y 100 Razones) */
+        .deck-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(6px);
+            padding: 32px 26px;
+            border-radius: 22px;
+            margin: 45px 0;
+            box-shadow: 0 10px 30px rgba(130, 75, 90, 0.08);
+            text-align: center;
+            border: 1px solid rgba(232, 215, 220, 0.9);
+        }
+        .deck-page-indicator {
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-size: 1.15rem;
+            color: #8a6d74;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .reason-badge {
+            font-family: var(--romantic-font);
+            font-size: 1.9rem;
+            font-style: italic;
+            color: var(--accent-color);
+        }
+        .deck-stage {
+            min-height: 230px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding: 16px;
+            animation: fadeSlideIn 0.45s ease;
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .deck-text {
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-weight: 400;
+            font-size: 1.48rem;
+            line-height: 1.45;
+            max-width: 640px;
+        }
+        .deck-text strong {
+            font-weight: 600;
+        }
+        .deck-text.italic {
+            font-style: italic;
+        }
+
+        /* Tarjetas para razones sin imagen/video */
+        .reason-card-solo {
+            width: 100%;
+            max-width: 620px;
+            background: linear-gradient(145deg, rgba(255, 248, 246, 0.96), rgba(251, 232, 238, 0.85));
+            border: 1px solid rgba(181, 101, 118, 0.22);
+            border-radius: 18px;
+            padding: 32px 26px;
+            box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.75), 0 8px 22px rgba(181, 101, 118, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .solo-ornament {
+            font-size: 1rem;
+            color: rgba(181, 101, 118, 0.65);
+            letter-spacing: 6px;
+        }
+        .reason-card-solo .deck-text {
+            font-family: var(--romantic-font);
+            font-size: 1.52rem;
+            line-height: 1.45;
+            font-style: italic;
+            color: #3d2c2e;
+        }
+
+        /* Tarjetas con imagen o video/GIF de fondo y letras encima */
+        .reason-card-bg {
+            position: relative;
+            width: 100%;
+            max-width: 620px;
+            min-height: 360px;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 26px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+            background-size: cover;
+            background-position: center;
+            background-color: #24161a;
+        }
+        .reason-card-bg-media {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .reason-card-bg::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: rgba(20, 11, 15, 0.56);
+            z-index: 1;
+        }
+        .reason-card-bg-content {
+            position: relative;
+            z-index: 2;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .quote-mark-lg {
+            font-family: var(--romantic-font);
+            font-size: 2.6rem;
+            line-height: 0.7;
+            color: rgba(255, 226, 233, 0.92);
+        }
+        .reason-card-bg .deck-text {
+            font-family: var(--romantic-font);
+            font-size: 1.52rem;
+            line-height: 1.45;
+            font-style: italic;
+            color: #fff;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88);
+        }
+
+        .deck-photo {
+            max-width: 100%;
+            max-height: 360px;
+            border-radius: 14px;
+            object-fit: contain;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .deck-video {
+            max-width: 100%;
+            max-height: 360px;
+            border-radius: 14px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            background: #000;
+        }
+        .deck-gif-video {
+            max-width: 100%;
+            max-height: 360px;
+            border-radius: 14px;
+            object-fit: contain;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            pointer-events: none;
+        }
+        .media-caption {
+            font-family: var(--romantic-font);
+            font-size: 1.05rem;
+            color: rgba(61, 44, 46, 0.62);
+            font-style: italic;
+            margin-top: -8px;
+        }
+        .slide-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+        .slide-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 22px;
+            cursor: pointer;
+            font-size: 0.98rem;
+            transition: transform 0.15s, opacity 0.2s;
+        }
+        .slide-btn:hover:not(:disabled) { transform: scale(1.04); }
+        .slide-btn:disabled { opacity: 0.45; cursor: default; }
+
+        .jump-controls {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-size: 1.15rem;
+            color: #775c63;
+        }
+        .jump-input {
+            width: 72px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            border: 1px solid #dfb9c3;
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--text-color);
+            background: #fff;
+        }
+        .jump-btn {
+            background: #f5e2e7;
+            color: var(--accent-color);
+            border: 1px solid #dfb9c3;
+            padding: 6px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.84rem;
+        }
+
+        /* Sección Guiño de las 50 a 100 imágenes */
+        .comparison-banner {
+            background: linear-gradient(135deg, rgba(243, 227, 231, 0.92) 0%, rgba(250, 237, 240, 0.92) 100%);
+            padding: 40px 20px; border-radius: 18px; text-align: center; margin: 50px 0;
+            border-left: 5px solid var(--accent-color);
+            box-shadow: 0 8px 24px rgba(130, 75, 90, 0.07);
+        }
+        .comparison-banner h2 { color: var(--accent-color); font-size: 2.2rem; margin-bottom: 10px; }
+        .comparison-banner p { font-size: 1.45rem; }
+
+        .video-wrapper {
+            position: relative; width: 100%; padding-bottom: 56.25%; height: 0; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-top: 10px; background: #000;
+        }
+        .video-wrapper iframe, .video-wrapper video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        /* Invitación Final Interactiva */
+        .invitation-box {
+            margin-top: 60px; padding: 50px 25px; background: linear-gradient(135deg, rgba(255,255,255,0.96) 0%, rgba(249,236,238,0.96) 100%);
+            border-radius: 20px; text-align: center; border: 2px solid var(--accent-color);
+            box-shadow: 0 15px 35px rgba(181, 101, 118, 0.16);
+        }
+        .invitation-box h2 { font-size: 2.8rem; color: var(--accent-color); margin-bottom: 15px; }
+        .invitation-box p { font-size: 1.45rem; }
+        
+        .choice-buttons { display: flex; justify-content: center; gap: 20px; margin-top: 30px; flex-wrap: wrap; }
+        .btn-choice { padding: 14px 35px; border-radius: 30px; font-weight: 600; font-size: 1.1rem; cursor: pointer; border: none; text-decoration: none; }
+        .btn-yes { background-color: var(--accent-color); color: white; box-shadow: 0 5px 15px rgba(181, 101, 118, 0.4); }
+        .btn-no { background-color: #ddd; color: #555; }
+
+        /* Modal Respuesta */
+        #response-modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            z-index: 2000; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background: #fff;
+            padding: 36px 28px;
+            border-radius: 18px;
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. PANTALLA DE BIENVENIDA CON FOTOS ALEATORIAS DE FONDO -->
+    <div id="welcome-screen">
+        <div class="bg-slideshow" id="bg-slideshow"></div>
+        <div class="welcome-overlay"></div>
+        <div class="welcome-content">
+            <h1>Para la mujer más hermosa del mundo: Rubí ❤️</h1>
+            <p>Tengo algo muy especial preparado para ti.</p>
+            <button class="btn-start" onclick="iniciarExperiencia()">Abrir con amor</button>
+        </div>
+    </div>
+
+    <!-- REPRODUCTOR DE MÚSICA FLOTANTE -->
+    <div class="music-player" id="music-player-box">
+        <button onclick="prevSong()" title="Anterior">⏮</button>
+        <button id="play-pause-btn" onclick="togglePlay()" title="Reproducir / Pausar">▶️</button>
+        <button onclick="nextSong()" title="Siguiente">⏭</button>
+        <div class="music-info">
+            <span class="music-tag" id="music-tag-label">Reproduce tu canción ❤️</span>
+            <span id="song-title">El Comienzo Nuevo - Kevin G</span>
+        </div>
+        <button class="btn-exclusive-song" onclick="reproducirCancionExclusiva()">Reproduce tu canción</button>
+        <audio id="audio-player" autoplay preload="auto"></audio>
+    </div>
+
+    <!-- AUDIO DE FONDO DEL PAPA LEÓN XIV -->
+    <audio id="papa-audio" src="mensaje_papa.mp3"></audio>
+
+    <div class="container">
+        
+        <!-- 2. DIAPOSITIVAS INICIALES TIPO PÁGINA: BUEN DÍA PRECIOSA -->
+        <section class="deck-section">
+            <h1 style="color: var(--accent-color); font-size: 3rem;">Buen día, preciosa...</h1>
+            <p style="margin-top: 6px; font-size: 1.35rem;">Espero que estés teniendo o hayas tenido un día maravilloso. Pasa página por página:</p>
+            <div class="deck-page-indicator" id="intro-page-indicator">Página 1</div>
+
+            <div class="deck-stage" id="intro-slide-stage"></div>
+
+            <div class="slide-controls">
+                <button class="slide-btn" id="intro-prev-btn" onclick="prevIntroSlide()">← Página anterior</button>
+                <button class="slide-btn" id="intro-next-btn" onclick="nextIntroSlide()">Siguiente página →</button>
+            </div>
+        </section>
+
+        <!-- 3. DIAPOSITIVAS INTERACTIVAS CON MENSAJES PARA REFLEXIONAR -->
+        <section class="deck-section">
+            <h2 style="color: var(--accent-color); font-size: 2.4rem; margin-bottom: 6px;">Un mensaje para reflexionar</h2>
+            <p style="font-size: 1.2rem; color: #666;">(Avanza de página en página mientras escuchas el mensaje)</p>
+            <div class="deck-page-indicator" id="papa-page-indicator">Página 1</div>
+            
+            <div class="deck-stage" id="slide-text"></div>
+
+            <div class="slide-controls">
+                <button class="slide-btn" id="papa-prev-btn" onclick="prevSlide()">← Anterior</button>
+                <button class="slide-btn" id="papa-next-btn" onclick="nextSlide()">Siguiente →</button>
+            </div>
+        </section>
+
+        <!-- 4. BANNER COMPARATIVO: DE 50 A 100 IMÁGENES -->
+        <section class="comparison-banner">
+            <h2>Así como tú me enviaste casi 50 imágenes el último día...</h2>
+            <p>Yo hoy te envío 100 razones, momentos y pedazos de mi corazón.</p>
+        </section>
+
+        <!-- 5. LAS 100 RAZONES EN DIAPOSITIVAS -->
+        <section class="deck-section" id="reasons-deck-section">
+            <h2 style="color: var(--accent-color); font-size: 2.5rem; margin-bottom: 4px;">Las 100 Razones</h2>
+            <p style="font-size: 1.2rem; color: #666;">Pasa cada diapositiva con calma, una por una.</p>
+            <div class="deck-page-indicator" id="reason-page-indicator">Razón 1 de 100</div>
+
+            <div class="deck-stage" id="reason-slide-stage"></div>
+
+            <div class="slide-controls">
+                <button class="slide-btn" id="reason-prev-btn" onclick="prevReasonSlide()">← Anterior</button>
+                <button class="slide-btn" id="reason-next-btn" onclick="nextReasonSlide()">Siguiente →</button>
+            </div>
+
+            <div class="jump-controls">
+                <label for="jump-reason-input">Ir a la razón #:</label>
+                <input type="number" id="jump-reason-input" class="jump-input" min="1" max="100" value="1">
+                <button type="button" class="jump-btn" onclick="jumpToReason()">Ir</button>
+            </div>
+        </section>
+
+        <!-- 6. INVITACIÓN FINAL CON CURIOSIDAD -->
+        <section class="invitation-box">
+            <p style="margin-bottom: 15px; color: #777;">Sigue bajando... aún hay algo más importante.</p>
+            <h2>¿Me darías ese honor?</h2>
+            <p style="margin: 20px 0;">
+                Te invito a una cita este <strong>05/01/2027</strong> a las <strong>5:00 p. m.</strong><br>
+                Lugar: <em>Sorpresa</em> ❤️
+            </p>
+            <p style="margin-bottom: 25px;">¿Estás lista para aceptar?</p>
+
+            <div class="choice-buttons">
+                <button class="btn-choice btn-yes" onclick="responderSi()">¡Sí, acepto! ❤️</button>
+                <button class="btn-choice btn-no" onclick="responderNo()">No 🥺</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL DE RESPUESTA SI / NO -->
+    <div id="response-modal">
+        <div class="modal-content" id="modal-body"></div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 0. FOTOS ALEATORIAS DE FONDO EN LA CARÁTULA Y EMOJIS RECTOS
+        // ==========================================
+        const fotosFondoCaratula = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+        const extensionesPosibles = [".jpeg", ".jpg", ".png", ".webp", ".JPEG", ".JPG", ".PNG"];
+
+        const emojiRegex = /([\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F1E6}-\u{1F1FF}](?:\uFE0F|\u200D[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}])?)/gu;
+
+        function formatearEmojisRectos(texto) {
+            return String(texto).replace(emojiRegex, '<span class="emoji-recto">$1</span>');
+        }
+
+        function enderezarEmojisEnDOM(root = document.body) {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    if (!node.nodeValue || !emojiRegex.test(node.nodeValue)) {
+                        emojiRegex.lastIndex = 0;
+                        return NodeFilter.FILTER_REJECT;
+                    }
+                    emojiRegex.lastIndex = 0;
+                    const parent = node.parentElement;
+                    if (!parent || parent.closest('script, style, .emoji-recto')) {
+                        return NodeFilter.FILTER_REJECT;
+                    }
+                    return NodeFilter.FILTER_ACCEPT;
+                }
+            });
+
+            const nodos = [];
+            let current;
+            while ((current = walker.nextNode())) {
+                nodos.push(current);
+            }
+
+            nodos.forEach((textNode) => {
+                const fragment = document.createDocumentFragment();
+                const partes = textNode.nodeValue.split(emojiRegex);
+                partes.forEach((parte) => {
+                    if (!parte) return;
+                    emojiRegex.lastIndex = 0;
+                    if (emojiRegex.test(parte)) {
+                        emojiRegex.lastIndex = 0;
+                        const span = document.createElement('span');
+                        span.className = 'emoji-recto';
+                        span.textContent = parte;
+                        fragment.appendChild(span);
+                    } else {
+                        fragment.appendChild(document.createTextNode(parte));
+                    }
+                });
+                textNode.parentNode.replaceChild(fragment, textNode);
+            });
+        }
+
+        const bgSlideshow = document.getElementById('bg-slideshow');
+        const layerElements = [];
+        let activeSlideIdx = 0;
+        let bgInterval = null;
+
+        function cargarFotoDual(blurImg, mainImg, layerEl, nombreBase) {
+            const baseLimpia = nombreBase.replace(/\.(jpg|jpeg|png|webp)$/i, "");
+            const candidatos = extensionesPosibles.map(ext => baseLimpia + ext);
+            let intento = 0;
+
+            mainImg.onerror = () => {
+                intento++;
+                if (intento < candidatos.length) {
+                    blurImg.src = candidatos[intento];
+                    mainImg.src = candidatos[intento];
+                } else {
+                    layerEl.remove();
+                }
+            };
+
+            blurImg.src = candidatos[0];
+            mainImg.src = candidatos[0];
+        }
+
+        function cargarImagenConFallback(imgEl, nombreBase, contenedorPadre) {
+            const baseLimpia = nombreBase.replace(/\.(jpg|jpeg|png|webp)$/i, "");
+            const candidatos = extensionesPosibles.map(ext => baseLimpia + ext);
+            let intento = 0;
+
+            imgEl.onerror = () => {
+                intento++;
+                if (intento < candidatos.length) {
+                    imgEl.src = candidatos[intento];
+                } else if (contenedorPadre) {
+                    contenedorPadre.remove();
+                }
+            };
+            imgEl.src = candidatos[0];
+        }
+
+        function cargarImagenConRespaldoVideo(imgEl, nombreBase, stageEl) {
+            const baseLimpia = nombreBase.replace(/\.(jpg|jpeg|png|webp|mp4|mov|webm)$/i, "");
+            const candidatosImg = extensionesPosibles.map(ext => baseLimpia + ext);
+            let intento = 0;
+
+            imgEl.onerror = () => {
+                intento++;
+                if (intento < candidatosImg.length) {
+                    imgEl.src = candidatosImg[intento];
+                } else {
+                    imgEl.remove();
+                    const vid = document.createElement('video');
+                    vid.className = 'deck-gif-video';
+                    vid.autoplay = true;
+                    vid.loop = true;
+                    vid.muted = true;
+                    vid.defaultMuted = true;
+                    vid.playsInline = true;
+                    vid.controls = false;
+                    vid.setAttribute('playsinline', '');
+                    vid.setAttribute('webkit-playsinline', '');
+                    cargarVideoConFallback(vid, `${baseLimpia}.mp4`);
+                    stageEl.appendChild(vid);
+                }
+            };
+            imgEl.src = candidatosImg[0];
+        }
+
+        function cargarVideoConFallback(vidEl, nombreArchivo) {
+            const baseLimpia = nombreArchivo.replace(/\.(mp4|mov|webm)$/i, "");
+            const candidatos = [
+                nombreArchivo,
+                `${baseLimpia}.mp4`,
+                `${baseLimpia}.MP4`,
+                `${baseLimpia}.mov`,
+                `${baseLimpia}.webm`
+            ];
+            const unicos = [...new Set(candidatos)];
+            let intento = 0;
+
+            vidEl.onerror = () => {
+                intento++;
+                if (intento < unicos.length) {
+                    vidEl.src = encodeURI(unicos[intento]);
+                    vidEl.play().catch(() => {});
+                } else {
+                    vidEl.remove();
+                }
+            };
+
+            vidEl.src = encodeURI(unicos[0]);
+            vidEl.play().catch(() => {});
+        }
+
+        function initBgSlideshow() {
+            if (!fotosFondoCaratula.length) return;
+
+            fotosFondoCaratula.forEach((nombre) => {
+                const layer = document.createElement('div');
+                layer.className = 'bg-slide-layer';
+
+                const blurImg = document.createElement('img');
+                blurImg.className = 'bg-slide-blur';
+                blurImg.alt = '';
+
+                const mainImg = document.createElement('img');
+                mainImg.className = 'bg-slide-main';
+                mainImg.alt = '';
+
+                cargarFotoDual(blurImg, mainImg, layer, nombre);
+
+                layer.appendChild(blurImg);
+                layer.appendChild(mainImg);
+                bgSlideshow.appendChild(layer);
+                layerElements.push(layer);
+            });
+
+            activeSlideIdx = Math.floor(Math.random() * layerElements.length);
+            layerElements[activeSlideIdx].classList.add('active');
+
+            bgInterval = setInterval(() => {
+                const validas = layerElements.filter(el => el.isConnected);
+                if (validas.length < 2) return;
+
+                let nextIdx;
+                do {
+                    nextIdx = Math.floor(Math.random() * validas.length);
+                } while (validas[nextIdx] === layerElements[activeSlideIdx]);
+
+                const actualEl = layerElements[activeSlideIdx];
+                const siguienteEl = validas[nextIdx];
+
+                if (actualEl) actualEl.classList.remove('active');
+                siguienteEl.classList.add('active');
+                activeSlideIdx = layerElements.indexOf(siguienteEl);
+            }, 2600);
+        }
+        initBgSlideshow();
+
+        // ==========================================
+        // 1A. DIAPOSITIVAS TIPO PÁGINA: BUEN DÍA PRECIOSA
+        // ==========================================
+        const paginasSaludo = [
+            {
+                texto: '<strong>"Me fui al monte a agarrarme a machetazos con el demonio"</strong>. Podría resumir todo este tiempo de reflexión, entendimiento y aceptación en esa frase, pero no haría mérito a todo lo que he pensado.',
+                imagen: ""
+            },
+            {
+                texto: "Reconozco con humildad que mi ego me cerró cuando más necesitabas ser escuchada y tener contención. Los tiempos de Dios son perfectos, y este tiempo en silencio me hizo entender muchas cosas que no pude ver en su momento.",
+                imagen: ""
+            },
+            {
+                texto: 'Te amo, Rubí. Te amo como el primer día que te vi en mi puerta, te amo como cuando te pedí que seas mi enamorada, te amo como cuando cantamos "La gata bajo la lluvia" en el bar... y este tiempo a solas en el desierto solo reforzó el amor que te tengo.',
+                imagen: ""
+            },
+            {
+                texto: "Por ti aprendí a valorar muchas cosas; hasta en este momento, el dolor y la tristeza me están enseñando algo. ¿Te das cuenta de lo increíble que eres? Por favor, quiero hablar contigo.",
+                imagen: ""
+            }
+        ];
+        let currentIntroSlide = 0;
+        const introStage = document.getElementById('intro-slide-stage');
+        const introIndicator = document.getElementById('intro-page-indicator');
+        const introPrevBtn = document.getElementById('intro-prev-btn');
+        const introNextBtn = document.getElementById('intro-next-btn');
+
+        function actualizarIntroSlide() {
+            const pagina = paginasSaludo[currentIntroSlide];
+            introIndicator.textContent = `Página ${currentIntroSlide + 1} de ${paginasSaludo.length}`;
+            introPrevBtn.disabled = currentIntroSlide === 0;
+            introNextBtn.disabled = currentIntroSlide === paginasSaludo.length - 1;
+
+            let html = `<p class="deck-text">${formatearEmojisRectos(pagina.texto)}</p>`;
+            if (pagina.imagen) {
+                html += `<img class="deck-photo" src="${pagina.imagen}" alt="Página ${currentIntroSlide + 1}">`;
+            }
+            introStage.style.animation = 'none';
+            introStage.innerHTML = html;
+            void introStage.offsetWidth;
+            introStage.style.animation = 'fadeSlideIn 0.45s ease';
+        }
+
+        function nextIntroSlide() {
+            if (currentIntroSlide < paginasSaludo.length - 1) {
+                currentIntroSlide++;
+                actualizarIntroSlide();
+            }
+        }
+
+        function prevIntroSlide() {
+            if (currentIntroSlide > 0) {
+                currentIntroSlide--;
+                actualizarIntroSlide();
+            }
+        }
+        actualizarIntroSlide();
+
+        // ==========================================
+        // 1B. DIAPOSITIVAS Y MENSAJE PARA REFLEXIONAR
+        // ==========================================
+        const diapositivasPapa = [
+            {
+                texto: "“Peléense todo lo que quieran, con tal que hagan la paz antes que termine el día, nunca se vayan peleados, el dia tiene que terminar en paz. ¿Saben porque? Porque la guerra fria del dia siguiente es muy peligrosa” — Papa Francisco",
+                fondo: "P1"
+            },
+            {
+                texto: "“Amigos jóvenes, ustedes mismos, atrévanse a dar el paso casándose y formando una familia. ¡No le teman al 'para siempre'!” — Papa León XIV",
+                fondo: "P2"
+            },
+            {
+                texto: "“Asi que no son ya más dos, sino una sola carne; por tanto, lo que Dios juntó, no lo separe el hombre.” — Mateo 19:6",
+                fondo: "P3"
+            },
+            {
+                texto: "Ahora que has leído y escuchado este mensaje y reflexionado, pasemos a lo nuestro...",
+                fondo: ""
+            }
+        ];
+        let currentSlide = 0;
+        const slideText = document.getElementById('slide-text');
+        const papaIndicator = document.getElementById('papa-page-indicator');
+        const papaAudio = document.getElementById('papa-audio');
+        const papaPrevBtn = document.getElementById('papa-prev-btn');
+        const papaNextBtn = document.getElementById('papa-next-btn');
+
+        function actualizarSlide() {
+            const actual = diapositivasPapa[currentSlide];
+            const textoPlano = typeof actual === 'string' ? actual : actual.texto;
+            const fondoActual = typeof actual === 'string' ? '' : (actual.fondo || '');
+            const limpio = formatearEmojisRectos(textoPlano.replace(/^[“"]+|[”"]+$/g, ''));
+
+            papaIndicator.textContent = `Página ${currentSlide + 1} de ${diapositivasPapa.length}`;
+            papaPrevBtn.disabled = currentSlide === 0;
+            papaNextBtn.disabled = currentSlide === diapositivasPapa.length - 1;
+            slideText.style.animation = 'none';
+
+            if (fondoActual) {
+                slideText.innerHTML = `
+                    <div class="reason-card-bg" id="papa-bg-card-${currentSlide}">
+                        <div class="reason-card-bg-content">
+                            <span class="quote-mark-lg">“</span>
+                            <p class="deck-text italic">“${limpio}”</p>
+                            <span class="quote-mark-lg">”</span>
+                        </div>
+                    </div>
+                `;
+
+                const cardBgEl = document.getElementById(`papa-bg-card-${currentSlide}`);
+                const baseLimpia = fondoActual.replace(/\.(jpg|jpeg|png|webp|gif)$/i, '');
+                const candidatosFondo = [
+                    fondoActual,
+                    ...extensionesPosibles.map(ext => baseLimpia + ext),
+                    `${baseLimpia}.gif`
+                ];
+                const unicosFondo = [...new Set(candidatosFondo)];
+
+                (function probarFondoPapa(idx) {
+                    if (!cardBgEl || idx >= unicosFondo.length) return;
+                    const probe = new Image();
+                    probe.onload = () => {
+                        cardBgEl.style.backgroundImage = `url('${encodeURI(unicosFondo[idx])}')`;
+                    };
+                    probe.onerror = () => probarFondoPapa(idx + 1);
+                    probe.src = encodeURI(unicosFondo[idx]);
+                })(0);
+            } else {
+                slideText.innerHTML = `<p class="deck-text italic">${formatearEmojisRectos(textoPlano)}</p>`;
+            }
+
+            void slideText.offsetWidth;
+            slideText.style.animation = 'fadeSlideIn 0.45s ease';
+        }
+
+        function nextSlide() {
+            if (currentSlide < diapositivasPapa.length - 1) {
+                currentSlide++;
+                actualizarSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                actualizarSlide();
+            }
+        }
+        actualizarSlide();
+
+        // ==========================================
+        // 2. CONFIGURACIÓN DEL SETLIST MUSICAL
+        // ==========================================
+        const playlist = [
+            { title: "El Comienzo Nuevo - Kevin G", file: "El Comienzo Nuevo - Kevin G.mp3", exclusiva: true },
+            { title: "No te apartes de mi - Vicentico", file: "No te apartes de mi- Vicentico.mp3", exclusiva: false },
+            { title: "Perderme Contigo - Bacilos", file: "Perderme Contigo - Bacilos.mp3", exclusiva: false },
+            { title: "M.A.I - Milo J", file: "M.A.I - Milo J.mp3", exclusiva: false },
+            { title: "La Gata Bajo La Lluvia - Mario y sus modales", file: "La Gata Bajo La Lluvia - Mario y sus modales.mp3", exclusiva: false },
+            { title: "Agosto - Bad Bunny", file: "Agosto - Bad Bunny.mp3", exclusiva: false }
+        ];
+        let currentSong = 0;
+        let inicioForzadoHecho = false;
+        const audio = document.getElementById('audio-player');
+        const songTitle = document.getElementById('song-title');
+        const musicTagLabel = document.getElementById('music-tag-label');
+        const playBtn = document.getElementById('play-pause-btn');
+
+        function actualizarEtiquetaCancion(cancion) {
+            songTitle.innerHTML = formatearEmojisRectos(cancion.title);
+            if (cancion.exclusiva) {
+                musicTagLabel.innerHTML = formatearEmojisRectos("Reproduce tu canción • Hecha para ti");
+            } else {
+                musicTagLabel.innerHTML = formatearEmojisRectos("Setlist para ti");
+            }
+        }
+
+        function intentarReproducir() {
+            if (!audio.getAttribute('src')) {
+                loadSong(currentSong, false);
+            }
+            return audio.play().then(() => {
+                playBtn.textContent = "⏸";
+                return true;
+            }).catch(() => {
+                playBtn.textContent = "▶️";
+                return false;
+            });
+        }
+
+        function loadSong(index, autoPlay = true) {
+            currentSong = index;
+            const cancion = playlist[index];
+            actualizarEtiquetaCancion(cancion);
+            audio.src = encodeURI(cancion.file);
+            audio.load();
+
+            if (autoPlay) {
+                intentarReproducir();
+            } else {
+                playBtn.textContent = audio.paused ? "▶️" : "⏸";
+            }
+        }
+
+        function reproducirCancionExclusiva() {
+            loadSong(0, true);
+        }
+
+        function togglePlay() {
+            if (!audio.getAttribute('src')) {
+                loadSong(currentSong, true);
+                return;
+            }
+            if (audio.paused) {
+                intentarReproducir();
+            } else {
+                audio.pause();
+                playBtn.textContent = "▶️";
+            }
+        }
+
+        function nextSong() {
+            const nextIdx = (currentSong + 1) % playlist.length;
+            loadSong(nextIdx, true);
+        }
+
+        function prevSong() {
+            const prevIdx = (currentSong - 1 + playlist.length) % playlist.length;
+            loadSong(prevIdx, true);
+        }
+
+        audio.addEventListener('play', () => { playBtn.textContent = "⏸"; });
+        audio.addEventListener('pause', () => { playBtn.textContent = "▶️"; });
+        audio.addEventListener('ended', nextSong);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSong(0, true);
+            enderezarEmojisEnDOM(document.body);
+        });
+        window.addEventListener('load', () => {
+            enderezarEmojisEnDOM(document.body);
+            if (audio.paused) {
+                intentarReproducir();
+            }
+        });
+
+        function desbloquearEnPrimeraInteraccion() {
+            if (inicioForzadoHecho) return;
+            if (!audio.paused) {
+                inicioForzadoHecho = true;
+                return;
+            }
+            intentarReproducir().then((ok) => {
+                if (ok) {
+                    inicioForzadoHecho = true;
+                    document.removeEventListener('pointerdown', desbloquearEnPrimeraInteraccion);
+                    document.removeEventListener('touchstart', desbloquearEnPrimeraInteraccion);
+                    document.removeEventListener('keydown', desbloquearEnPrimeraInteraccion);
+                }
+            });
+        }
+
+        document.addEventListener('pointerdown', desbloquearEnPrimeraInteraccion, { passive: true });
+        document.addEventListener('touchstart', desbloquearEnPrimeraInteraccion, { passive: true });
+        document.addEventListener('keydown', desbloquearEnPrimeraInteraccion);
+
+        // ==========================================
+        // 3. LAS 100 RAZONES EN DIAPOSITIVAS
+        // ==========================================
+        const razones = [
+            { numero: 1, texto: "Porque desde aquel 2023, llegaste a mi vida y la cambió para siempre.", tipo: "imagen", media: "R1" },
+            { numero: 2, texto: "Porque esa noche confiaste en mí, me diste tus tacos y yo mis zapatillas y caminaste a mi lado con una espontaneidad que nunca voy a olvidar.", tipo: "", media: "", fondo: "R2" },
+            { numero: 3, texto: "Porque desde el principio sentí que no era una historia pasajera, sino alguien que valía todo.", tipo: "imagen", media: "R3" },
+            { numero: 4, texto: "Porque fuiste entrando en mi día a día de manera tan natural que terminaste convirtiéndote en mi persona favorita.", tipo: "imagen", media: "R4" },
+            { numero: 5, texto: "Porque en casi dos años juntos construiste conmigo el capítulo más intenso y real que he vivido.", tipo: "imagen", media: "R5" },
+            { numero: 6, texto: "Porque cuando me miras con esa ternura que me derrite siento que soy capaz de todo.", tipo: "imagen_o_video", media: "R6" },
+            { numero: 7, texto: "Porque contigo nunca tuve que fingir ser alguien que no soy.", tipo: "imagen", media: "R7" },
+            { numero: 8, texto: "Porque desde que apareciste, entendí de verdad lo que significa querer con el corazón abierto.", tipo: "imagen", media: "R8" },
+            { numero: 9, texto: "Porque desde el inicio tus ojos achinaditos me hipnotizaron de una manera increíble.", tipo: "imagen", media: "R9" },
+            { numero: 10, texto: "Porque veo mi parabrisas y aun veo las huellitas de tus pies en el.", tipo: "imagen", media: "R10" },
+            { numero: 11, texto: "Porque desde que senti tu aroma por primera vez me quede fascinado.", tipo: "imagen", media: "R11" },
+            { numero: 12, texto: "Porque me encanta cómo cierras los ojos cuando te da la brisa del viento y el sol, te hace ver un perfil hermoso.", tipo: "imagen", media: "R12" },
+            { numero: 13, texto: "Porque cada vez que iba a asistirte a San Marcos mi corazon se aceleraba por saber que te vería.", tipo: "imagen", media: "R13" },
+            { numero: 14, texto: "Porque amo cada detalle en ti: tus pecas, el lunar al lado de tu pie, la manchita en tu espalda y todo lo que te vuelve perfecta para mi.", tipo: "imagen", media: "R14" },
+            { numero: 15, texto: "Porque nuestra boda simbólica de San Valentín es uno de los recuerdos más especiales que guardo en el alma.", tipo: "imagen", media: "R15" },
+            { numero: 16, texto: "Porque viajar contigo convierte cualquier ruta larga en el mejor plan del mundo.", tipo: "imagen", media: "R16" },
+            { numero: 17, texto: "Porque tus labios siempre me han resultado hermosos, tu \"bembita\".", tipo: "imagen", media: "R17" },
+            { numero: 18, texto: "Porque detrás de tu fortaleza tuviste la valentía de desnudar tu alma conmigo y mostrarme ese lado sensible que no le enseñas a cualquiera.", tipo: "imagen", media: "R18" },
+            { numero: 19, texto: "Porque cada foto y cada video nuestro que vuelvo a ver me saca una sonrisa inmediata.", tipo: "imagen", media: "R19" },
+            { numero: 20, texto: "Porque \"No te apartes de mí\" dice con melodía lo que a veces cuesta explicar con palabras.", tipo: "gif_video", media: "R20.mp4" },
+            { numero: 21, texto: "Porque ahora la cumbia forma parte de mi mundo y playlist y todo gracias a ti.", tipo: "gif_video", media: "R21.mp4" },
+            { numero: 22, texto: "Porque por ti soy capaz de dedicar horas enteras a crear un detalle único solo para verte sonreír.", tipo: "imagen", media: "R22" },
+            { numero: 23, texto: "Porque lograste bajar mis defensas y enseñarme a querer con más entrega y menos miedo.", tipo: "imagen", media: "R23" },
+            { numero: 24, texto: "Porque cada esquina, cada calle, cada lugar, todo me recuerda a ti.", tipo: "imagen", media: "R24" },
+            { numero: 25, texto: "Porque contigo conoci el amor más puro e inocente que alguien puede llegar a entregar.", tipo: "imagen", media: "R25" },
+            { numero: 26, texto: "Porque me encanta hacerte reir y te rias a carcajadas.", tipo: "imagen", media: "R26" },
+            { numero: 27, texto: "Porque me encanta cómo te engries cuando quieres algo, el pucherito que me haces.", tipo: "imagen", media: "R27" },
+            { numero: 28, texto: "Porque me has regalado algunos de los días más felices que recuerdo.", tipo: "imagen", media: "R28" },
+            { numero: 29, texto: "Porque disfruto que nos disfracemos en Halloween para divertirnos.", tipo: "imagen", media: "R29" },
+            { numero: 30, texto: "Porque comprendí que amar de verdad no es solo sentir bonito, sino soltar el orgullo, poner el corazón en manos de Dios y trabajar cada día para ser un hombre que te respete y te dé paz.", tipo: "gif_video", media: "R30.mp4" },
+            { numero: 31, texto: "Porque no he conocido a nadie como tu, con sus metas tan claras y tan decidida.", tipo: "imagen", media: "R31" },
+            { numero: 32, texto: "Porque cada 21 de septiembre te mereces todas las flores amarillas del mundo.", tipo: "imagen", media: "R32" },
+            { numero: 33, texto: "Porque adoro como amas a tu familia con todo tu corazon.", tipo: "imagen", media: "R33" },
+            { numero: 34, texto: "Porque tu eres a la unica mujer con la que me imagino entregandole el anillo y en el altar.", tipo: "imagen", media: "R34" },
+            { numero: 35, texto: "Porque amo cómo cuidabas a Liamcito, pidiendo que prioricen sus estudios o hasta tu misma apoyandolo, es demasiado tierno...", tipo: "imagen", media: "R35" },
+            { numero: 36, texto: "Porque conocer lo más profundo de ti —tus heridas, lo que te duele y lo que callas ante el mundo— nunca me alejó; al contrario, solo me hizo respetarte, admirarte y amarte todavía más.", tipo: "imagen", media: "R36" },
+            { numero: 37, texto: "Porque al aprender a honrar a Dios y aceptar Su voluntad con humildad, entendí lo valiosa que eres y la responsabilidad tan grande que es cuidar el corazón de quien amas.", tipo: "gif_video", media: "R37.mp4" },
+            { numero: 38, texto: "Porque yo soy el mayor, pero tu parecias mi viejita ❤️.", tipo: "gif_video", media: "R38.mp4" },
+            { numero: 39, texto: "Porque hasta Dorothea te tiene mucho amor.", tipo: "gif_video", media: "R39.mp4" },
+            { numero: 40, texto: "Porque aun quiero mi casa en Pozuzo para que vivamos nuestra vejez como alguna vez nos dijimos.", tipo: "imagen", media: "R40" },
+            { numero: 41, texto: "Porque nadie más en el mundo tiene tu forma exacta de mirar, hablar y existir.", tipo: "imagen", media: "R41" },
+            { numero: 42, texto: "Porque disfruto muchísimo cuando compartimos casos, aprendizajes, metas y sueños profesionales.", tipo: "imagen", media: "R42" },
+            { numero: 43, texto: "Porque me llena de orgullo verte que estes por acabar Odontología en San Marcos y luchar por tu vocación.", tipo: "imagen", media: "R43" },
+            { numero: 44, texto: "Porque no hay una noche que no aparezcas en mis sueños.", tipo: "imagen", media: "R44" },
+            { numero: 45, texto: "Porque el hecho que ames tanto a tu abuela y la incluyas en tus planes te convierte en una mujer excepcional.", tipo: "imagen", media: "R45" },
+            { numero: 46, texto: "Porque a mi me encanta tomarte fotos y videos de improviso, asi a ti no te guste, capto tu escencia.", tipo: "gif_video", media: "R46.mp4" },
+            { numero: 47, texto: "Porque siempre me hacías sentirme especial sea como sea.", tipo: "imagen", media: "R47" },
+            { numero: 48, texto: "Porque gracias a ti supe de mi propio potencial y lo capaz que soy.", tipo: "imagen", media: "R48" },
+            { numero: 49, texto: "Porque me motivas a ser mejor persona cada día.", tipo: "gif_video", media: "R49.mp4" },
+            { numero: 50, texto: "Porque viste hasta animes por aprender un poco más de mi.", tipo: "imagen", media: "R50" },
+            { numero: 51, texto: "Porque me alegrabas mis días con solo saber que estabas allí, alentándome.", tipo: "imagen", media: "R51" },
+            { numero: 52, texto: "Porque me dabas ánimos cuando me sentía mal y me dabas tu amor.", tipo: "imagen", media: "R52" },
+            { numero: 53, texto: "Porque amo esas locuras y ocurrencias espontaneas donde nos reíamos y la pasamos bien.", tipo: "imagen", media: "R53" },
+            { numero: 54, texto: "Porque me hacias sentir afortunado de tenerte como mi futura esposa.", tipo: "imagen", media: "R54" },
+            { numero: 55, texto: "Porque recordarte alegre siempre me esboza una sonrisa.", tipo: "imagen", media: "R55" },
+            { numero: 56, texto: "Porque nunca me habían celerado mi cumpleaños como tu, y lo atesoro.", tipo: "imagen", media: "R56" },
+            { numero: 57, texto: "Porque aún nos faltan más copas y platos que chocar para nuestro video.", tipo: "imagen", media: "R57" },
+            { numero: 58, texto: "Porque cuando caminamos me encanta como buscas mi mano o brazo.", tipo: "imagen", media: "R58" },
+            { numero: 59, texto: "Porque cada vez que nos echamos adoro cómo te acurrucas a mi lado.", tipo: "imagen", media: "R59" },
+            { numero: 60, texto: "Porque agradezco a Dios que hayas ido a sacar radiografías a mi consultorio y poder conocerte.", tipo: "imagen", media: "R60" },
+            { numero: 61, texto: "Porque cada vez que debiamos despedirnos hacias todo lo posible para prolongar la despedida.", tipo: "imagen", media: "R61" },
+            { numero: 62, texto: "Porque me abriste las puertas de tu hogar y es algo que hasta ahora agradezco y respeto mucho.", tipo: "imagen", media: "R62" },
+            { numero: 63, texto: "Porque en cada salida a comer contigo las horas pasaban volando y se volvía el mejor plan del día.", tipo: "imagen", media: "R63" },
+            { numero: 64, texto: "Porque cada vez que paso por un restaurante rico o descubro un sitio nuevo, lo primero que pienso es en lo mucho que te gustaría ir conmigo.", tipo: "imagen", media: "R64" },
+            { numero: 65, texto: "Porque eres mi princesa bella, incluso en los días en que ni siquiera intentas arreglarte.", tipo: "imagen", media: "R65" },
+            { numero: 66, texto: "Porque quiero seguir celebrando tus cumpleaños, tus victorias y también tus días más simples y cotidianos.", tipo: "imagen", media: "R66" },
+            { numero: 67, texto: "Porque tu abrazo tiene el poder de calmarme el pulso y hacerme sentir en mi hogar.", tipo: "imagen", media: "R67" },
+            { numero: 68, texto: "Porque cada vez que te desahogabas conmigo y soltabas todo lo que cargabas por dentro, sentía que no había privilegio más grande que escucharte y sostenerte.", tipo: "imagen", media: "R68" },
+            { numero: 69, texto: "Porque hemos ido a un sinfín de restaurantes juntos y, sin importar si era un lugar elegante o un rinconcito escondido, lo mejor de la mesa siempre eras tú.", tipo: "imagen", media: "R69" },
+            { numero: 70, texto: "Porque detrás de tu carácter fuerte llevas una sensibilidad emocional inmensa.", tipo: "imagen", media: "R70" },
+            { numero: 71, texto: "Porque sueño con estar en primera fila aplaudiendo cada logro que consigas en tu carrera.", tipo: "", media: "", fondo: "R71" },
+            { numero: 72, texto: "Porque se siente bien estar pegaditos tu piel con la mía.", tipo: "imagen", media: "R72" },
+            { numero: 73, texto: "Porque te preocupaste por mi familia como si fuera la tuya propia.", tipo: "imagen", media: "R73" },
+            { numero: 74, texto: "Porque cada noche sueño contigo y mil historias que podríamos vivir.", tipo: "imagen", media: "R74" },
+            { numero: 75, texto: "Porque aun recuerdo esa noche que caminamos a tu casa desde la mia y vimos por el alamo una fiesta en una mecanica con estrado y bailamos en medio de la calle, Dios, como te ame ese día.", tipo: "", media: "", fondoVideo: "R75.mp4" },
+            { numero: 76, texto: "Porque llegamos a construir una confianza tan real entre los dos que podíamos contarnos desde la ocurrencia más pequeña del día hasta lo que más nos pesaba en el pecho.", tipo: "imagen", media: "R76" },
+            { numero: 77, texto: "Porque aún nos faltan muchas peliculas y series por ver.", tipo: "gif_video", media: "R77.mp4", nota: "Película: El Drama" },
+            { numero: 78, texto: "Porque eres mi mejor amiga y mi pareja a la vez.", tipo: "imagen", media: "R78" },
+            { numero: 79, texto: "Porque tienes esa risa que quiero escuchar todos los dias de mi vida.", tipo: "imagen", media: "R79" },
+            { numero: 80, texto: "Porque celebraste mi titulación como si fuera la tuya.", tipo: "imagen", media: "R80" },
+            { numero: 81, texto: "Porque buscábamos superar los tropiezos juntos de la mejor forma que podiamos.", tipo: "imagen", media: "R81" },
+            { numero: 82, texto: "Porque me encanta que seas mi copiloto y viajar contigo a donde sea.", tipo: "imagen", media: "R82" },
+            { numero: 83, texto: "Porque me gusta aprender nuevas cosas contigo.", tipo: "imagen", media: "R83" },
+            { numero: 84, texto: "Porque me encanta la idea de hacer proyectos contigo.", tipo: "imagen", media: "R84" },
+            { numero: 85, texto: "Porque me imagino un futuro bonito compartiendo nuestras vidas hasta viejitos.", tipo: "imagen", media: "R85" },
+            { numero: 86, texto: "Porque cuando suena La Gata Bajo La Lluvia, es imposible no recordar cuando la cantamos en el bar de Los Olivos.", tipo: "imagen", media: "R86" },
+            { numero: 87, texto: "Porque contigo cualquier plan funcionaba: lo mismo disfrutaba salir a recorrer lugares nuevos o simplemente quedarnos en casa.", tipo: "imagen", media: "R87" },
+            { numero: 88, texto: "Porque deseo acompañarte cuando termines tu internado y des tus siguientes grandes pasos, alentarte en todo momento.", tipo: "gif_video", media: "R88.mp4" },
+            { numero: 89, texto: "Porque me ilusiona volver a sentarme frente a ti en una cita especial, como imaginar este 5 de enero.", tipo: "imagen", media: "R89" },
+            { numero: 90, texto: "Porque en retrospectiva, el tiempo en soledad me llevó a confiar a ciegas en Dios, y desde esa fe aprendí a valorarte con una profundidad que antes no tenía.", tipo: "imagen", media: "R90" },
+            { numero: 91, texto: "Porque contigo aprendí que, por más lugares increíbles que hayamos visitado, mi destino favorito siempre eres tú.", tipo: "gif_video", media: "R91.mp4" },
+            { numero: 92, texto: "Porque incluso en los momentos de distancia o tormenta, mi amor por ti no se apagó; se volvió más consciente.", tipo: "gif_video", media: "R92.mp4" },
+            { numero: 93, texto: "Porque todavía nos faltan miles de fotos por tomar y anécdotas de las que reírnos dentro de muchos años.", tipo: "gif_video", media: "R93.mp4" },
+            { numero: 94, texto: "Porque no amo una versión idealizada de ti, sino a la mujer real que eres, con tu luz y tus matices.", tipo: "imagen", media: "R94" },
+            { numero: 95, texto: "Porque me demostraste que los amores verdaderos no se reemplazan: se cuidan y se honran.", tipo: "imagen", media: "R95" },
+            { numero: 96, texto: "Porque aun conociendo nuestras pruebas y nuestros días difíciles, te volvería a elegir sin dudarlo.", tipo: "gif_video", media: "R96.mp4" },
+            { numero: 97, texto: "Porque tu recuerdo, tu voz y tu esencia siguen siendo el motor de mis mejores intenciones.", tipo: "gif_video", media: "R97.mp4" },
+            { numero: 98, texto: "Porque amarte me cambió la vida para siempre y me dejó una mejor versión de mí mismo.", tipo: "imagen", media: "R98" },
+            { numero: 99, texto: "Porque hoy pongo nuestra historia en manos de Dios, aceptando Su voluntad con paz, pero sabiendo que todo lo que aprendí en Su presencia solo me hizo valorarte y amarte mejor.", tipo: "gif_video", media: "R99.mp4" },
+            { numero: 100, texto: "Porque, sencillamente, eres tú: Rubí, mi chinita hermosa, mi princesa bella y el amor por el que elijo creer en un nuevo comienzo.", tipo: "imagen", media: "R100" }
+        ];
+
+        let currentReasonIdx = 0;
+        const reasonStage = document.getElementById('reason-slide-stage');
+        const reasonIndicator = document.getElementById('reason-page-indicator');
+        const reasonPrevBtn = document.getElementById('reason-prev-btn');
+        const reasonNextBtn = document.getElementById('reason-next-btn');
+        const jumpInput = document.getElementById('jump-reason-input');
+
+        function actualizarReasonSlide() {
+            const item = razones[currentReasonIdx];
+            reasonIndicator.textContent = `Razón ${item.numero} de ${razones.length}`;
+            jumpInput.value = item.numero;
+            reasonPrevBtn.disabled = currentReasonIdx === 0;
+            reasonNextBtn.disabled = currentReasonIdx === razones.length - 1;
+
+            const tieneMedia = Boolean(item.media);
+            const limpio = formatearEmojisRectos(item.texto.replace(/^[“"]+|[”"]+$/g, ''));
+            let textoHTML = `<p class="deck-text">${formatearEmojisRectos(item.texto)}</p>`;
+
+            if (!tieneMedia && item.fondoVideo) {
+                textoHTML = `
+                    <div class="reason-card-bg">
+                        <video class="reason-card-bg-media" id="reason-bg-vid-${item.numero}" autoplay loop muted playsinline></video>
+                        <div class="reason-card-bg-content">
+                            <span class="quote-mark-lg">“</span>
+                            <p class="deck-text">“${limpio}”</p>
+                            <span class="quote-mark-lg">”</span>
+                        </div>
+                    </div>
+                `;
+            } else if (!tieneMedia && item.fondo) {
+                textoHTML = `
+                    <div class="reason-card-bg" id="reason-bg-card-${item.numero}">
+                        <div class="reason-card-bg-content">
+                            <span class="quote-mark-lg">“</span>
+                            <p class="deck-text">“${limpio}”</p>
+                            <span class="quote-mark-lg">”</span>
+                        </div>
+                    </div>
+                `;
+            } else if (!tieneMedia) {
+                textoHTML = `
+                    <div class="reason-card-solo">
+                        <span class="solo-ornament">${formatearEmojisRectos("✦ ♡ ✦")}</span>
+                        <p class="deck-text">“${limpio}”</p>
+                    </div>
+                `;
+            }
+
+            reasonStage.style.animation = 'none';
+            reasonStage.innerHTML = `
+                <div class="reason-badge">Razón #${item.numero}</div>
+                ${textoHTML}
+            `;
+
+            if (!tieneMedia && item.fondoVideo) {
+                const vidBg = document.getElementById(`reason-bg-vid-${item.numero}`);
+                if (vidBg) {
+                    vidBg.muted = true;
+                    cargarVideoConFallback(vidBg, item.fondoVideo);
+                }
+            } else if (!tieneMedia && item.fondo) {
+                const cardBgEl = document.getElementById(`reason-bg-card-${item.numero}`);
+                const baseLimpia = item.fondo.replace(/\.(jpg|jpeg|png|webp|gif)$/i, '');
+                const candidatosFondo = [
+                    item.fondo,
+                    ...extensionesPosibles.map(ext => baseLimpia + ext),
+                    `${baseLimpia}.gif`
+                ];
+                const unicosFondo = [...new Set(candidatosFondo)];
+
+                (function probarFondo(idx) {
+                    if (!cardBgEl || idx >= unicosFondo.length) return;
+                    const probe = new Image();
+                    probe.onload = () => {
+                        cardBgEl.style.backgroundImage = `url('${encodeURI(unicosFondo[idx])}')`;
+                    };
+                    probe.onerror = () => probarFondo(idx + 1);
+                    probe.src = encodeURI(unicosFondo[idx]);
+                })(0);
+            }
+
+            if (item.tipo === 'imagen_o_video' && item.media) {
+                const img = document.createElement('img');
+                img.className = 'deck-photo';
+                img.alt = `Razón ${item.numero}`;
+                img.loading = 'lazy';
+                cargarImagenConRespaldoVideo(img, item.media, reasonStage);
+                reasonStage.appendChild(img);
+            } else if ((item.tipo === 'imagen' || item.tipo === 'gif') && item.media) {
+                const img = document.createElement('img');
+                img.className = 'deck-photo';
+                img.alt = `Razón ${item.numero}`;
+                img.loading = 'lazy';
+                if (item.tipo === 'gif') {
+                    img.src = encodeURI(item.media);
+                } else {
+                    cargarImagenConFallback(img, item.media, img);
+                }
+                reasonStage.appendChild(img);
+            } else if (item.tipo === 'gif_video' && item.media) {
+                const vid = document.createElement('video');
+                vid.className = 'deck-gif-video';
+                vid.autoplay = true;
+                vid.loop = true;
+                vid.muted = true;
+                vid.defaultMuted = true;
+                vid.playsInline = true;
+                vid.controls = false;
+                vid.setAttribute('playsinline', '');
+                vid.setAttribute('webkit-playsinline', '');
+                cargarVideoConFallback(vid, item.media);
+                reasonStage.appendChild(vid);
+            } else if (item.tipo === 'video' && item.media) {
+                const vid = document.createElement('video');
+                vid.className = 'deck-video';
+                vid.autoplay = true;
+                vid.loop = true;
+                vid.muted = true;
+                vid.playsInline = true;
+                vid.controls = true;
+                cargarVideoConFallback(vid, item.media);
+                reasonStage.appendChild(vid);
+            } else if (item.tipo === 'youtube' && item.media) {
+                const wrap = document.createElement('div');
+                wrap.className = 'video-wrapper';
+                wrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${item.media}" frameborder="0" allowfullscreen loading="lazy"></iframe>`;
+                reasonStage.appendChild(wrap);
+            }
+
+            if (item.nota) {
+                const caption = document.createElement('p');
+                caption.className = 'media-caption';
+                caption.innerHTML = formatearEmojisRectos(item.nota);
+                reasonStage.appendChild(caption);
+            }
+
+            void reasonStage.offsetWidth;
+            reasonStage.style.animation = 'fadeSlideIn 0.45s ease';
+        }
+
+        function nextReasonSlide() {
+            if (currentReasonIdx < razones.length - 1) {
+                currentReasonIdx++;
+                actualizarReasonSlide();
+            }
+        }
+
+        function prevReasonSlide() {
+            if (currentReasonIdx > 0) {
+                currentReasonIdx--;
+                actualizarReasonSlide();
+            }
+        }
+
+        function jumpToReason() {
+            const num = parseInt(jumpInput.value, 10);
+            if (!isNaN(num) && num >= 1 && num <= razones.length) {
+                currentReasonIdx = num - 1;
+                actualizarReasonSlide();
+            }
+        }
+
+        jumpInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                jumpToReason();
+            }
+        });
+
+        actualizarReasonSlide();
+
+        // ==========================================
+        // 4. INICIO Y RESPUESTAS (SÍ / NO)
+        // ==========================================
+        function iniciarExperiencia() {
+            clearInterval(bgInterval);
+            document.getElementById('welcome-screen').classList.add('hidden');
+            intentarReproducir();
+            papaAudio.play().catch(() => {});
+        }
+
+        function responderSi() {
+            const modal = document.getElementById('response-modal');
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = formatearEmojisRectos(`
+                <h2 style="color: var(--accent-color); margin-bottom: 16px; font-size: 2.2rem;">¡Sabía que dirías que sí! ❤️</h2>
+                <p style="margin-bottom: 24px; font-size: 1.38rem; line-height: 1.5; max-width: 460px;">
+                    No sabes cómo me alegra esta decisión. La cita será el 05/01/2027 a las 5:00 p. m. y te recogeré; sin embargo, quiero hablar contigo antes, por favor.
+                </p>
+                <a href="https://wa.me/51976174126?text=S%C3%AD%20quiero%20salir%20en%20cita%20contigo%20%E2%9D%A4%EF%B8%8F" target="_blank" class="slide-btn" style="text-decoration:none; display:inline-block;">Confirmar por WhatsApp</a>
+            `);
+            modal.style.display = 'flex';
+        }
+
+        function responderNo() {
+            const modal = document.getElementById('response-modal');
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = formatearEmojisRectos(`
+                <h2 style="color: #555; margin-bottom: 16px; font-size: 2.1rem;">Piénsalo bien ❤️‍🩹</h2>
+                <p style="margin-bottom: 24px; font-size: 1.38rem; line-height: 1.5; max-width: 460px;">
+                    Sé que en el fondo de tu corazón quieres darte una oportunidad con este hombre que te adora.
+                </p>
+                <button class="slide-btn" onclick="document.getElementById('response-modal').style.display='none'">Regresar y cambiar por un SÍ ❤️</button>
+            `);
+            modal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
