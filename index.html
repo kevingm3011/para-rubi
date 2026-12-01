@@ -26,6 +26,7 @@
             background: linear-gradient(-45deg, #fdf6f2, #f8e6eb, #fceee3, #f5dce4);
             background-size: 350% 350%;
             animation: fondoDinamico 18s ease infinite;
+            padding-bottom: 95px;
         }
 
         @keyframes fondoDinamico {
@@ -167,59 +168,104 @@
         }
         .btn-start:hover { transform: scale(1.05); background-color: #c47284; }
 
-        /* Reproductor Flotante de Música */
+        /* Reproductor Flotante de Música con Marquesina, Progreso y Letra */
         .music-player {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(255, 255, 255, 0.97);
-            padding: 10px 16px;
-            border-radius: 32px;
-            box-shadow: 0 6px 24px rgba(0,0,0,0.16);
+            bottom: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 11px 16px;
+            border-radius: 24px;
+            box-shadow: 0 8px 26px rgba(0,0,0,0.18);
             display: flex;
-            align-items: center;
-            gap: 10px;
+            flex-direction: column;
+            gap: 7px;
             z-index: 1100;
             border: 1px solid #eedde0;
-            max-width: calc(100vw - 30px);
+            width: 395px;
+            max-width: calc(100vw - 24px);
         }
+
+        .music-top-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
         .music-player button {
             background: none;
             border: none;
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             cursor: pointer;
             color: var(--accent-color);
             flex-shrink: 0;
         }
+
         .music-info {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
             min-width: 0;
+            flex: 1;
+            cursor: pointer;
+            overflow: hidden;
         }
+
         .music-tag {
             font-family: var(--romantic-font);
             font-style: italic;
-            font-size: 0.95rem;
+            font-size: 0.88rem;
             font-weight: 600;
             color: var(--accent-color);
-            letter-spacing: 0.2px;
-            white-space: nowrap;
-        }
-        #song-title {
-            font-family: var(--romantic-font);
-            font-style: italic;
-            font-size: 1rem;
-            max-width: 185px;
+            line-height: 1.15;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            color: var(--text-color);
+            max-width: 100%;
         }
-        .btn-exclusive-song {
+
+        .marquee-viewport {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .marquee-track {
+            display: inline-flex;
+            align-items: center;
+            gap: 28px;
+            will-change: transform;
+        }
+
+        .marquee-track.scrolling {
+            animation: correrTitulo 11s linear infinite;
+        }
+
+        .marquee-track.scrolling:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes correrTitulo {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .song-title-item {
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-size: 1.02rem;
+            font-weight: 600;
+            color: var(--text-color);
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .btn-lyrics-toggle {
             background-color: #fce8ee !important;
             color: var(--accent-color) !important;
-            font-size: 0.72rem !important;
+            font-size: 0.7rem !important;
             font-weight: 600;
             padding: 5px 10px;
             border-radius: 16px !important;
@@ -227,42 +273,148 @@
             white-space: nowrap;
         }
 
-        /* En celular: reproductor arriba y compacto para no tapar el botón de entrada */
+        .btn-lyrics-toggle.active {
+            background-color: var(--accent-color) !important;
+            color: #fff !important;
+        }
+
+        .music-progress-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .music-time {
+            font-family: 'Montserrat', sans-serif;
+            font-style: normal;
+            font-size: 0.68rem;
+            color: #7c6067;
+            min-width: 31px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .music-seek-bar {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 5px;
+            border-radius: 999px;
+            background: linear-gradient(to right, var(--accent-color) 0%, var(--accent-color) var(--progress, 0%), #f0dce2 var(--progress, 0%), #f0dce2 100%);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .music-seek-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            border: 2px solid #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+            cursor: pointer;
+        }
+
+        .music-seek-bar::-moz-range-thumb {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            border: 2px solid #fff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+            cursor: pointer;
+        }
+
+        .lyrics-drawer {
+            display: none;
+            max-height: 240px;
+            overflow-y: auto;
+            background: #fff8fa;
+            border: 1px solid #efd3da;
+            border-radius: 16px;
+            padding: 12px 14px;
+            text-align: left;
+        }
+
+        .lyrics-drawer.open {
+            display: block;
+            animation: fadeSlideIn 0.25s ease;
+        }
+
+        .lyrics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #e5c3cc;
+        }
+
+        .lyrics-heading {
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .lyrics-switch-btn {
+            font-size: 0.68rem !important;
+            font-weight: 600;
+            background: #f5e2e7 !important;
+            color: var(--accent-color) !important;
+            padding: 3px 8px !important;
+            border-radius: 10px !important;
+        }
+
+        .lyrics-text {
+            font-family: var(--romantic-font);
+            font-style: italic;
+            font-size: 1.15rem;
+            line-height: 1.5;
+            color: var(--text-color);
+            white-space: pre-line;
+        }
+
+        /* En celular: reproductor arriba y compacto sin tapar el botón de entrada */
         @media (max-width: 640px) {
+            body {
+                padding-bottom: 36px;
+            }
             .music-player {
-                top: 10px;
+                top: 8px;
                 bottom: auto;
                 left: 50%;
                 right: auto;
                 transform: translateX(-50%);
-                width: calc(100vw - 20px);
+                width: calc(100vw - 16px);
                 max-width: 440px;
                 padding: 7px 11px;
-                gap: 7px;
-                border-radius: 26px;
+                gap: 5px;
+                border-radius: 20px;
             }
             .music-player button {
-                font-size: 1rem;
-            }
-            .music-info {
-                flex: 1;
+                font-size: 0.98rem;
             }
             .music-tag {
-                font-size: 0.78rem;
-                max-width: 100%;
-                overflow: hidden;
-                text-overflow: ellipsis;
+                font-size: 0.74rem;
             }
-            #song-title {
-                font-size: 0.86rem;
-                max-width: 100%;
+            .song-title-item {
+                font-size: 0.9rem;
             }
-            .btn-exclusive-song {
-                font-size: 0.66rem !important;
+            .btn-lyrics-toggle {
+                font-size: 0.64rem !important;
                 padding: 4px 8px;
             }
+            .lyrics-drawer {
+                max-height: 195px;
+            }
             .container {
-                padding-top: 74px;
+                padding-top: 84px;
             }
         }
 
@@ -554,15 +706,36 @@
 
     <!-- REPRODUCTOR DE MÚSICA FLOTANTE -->
     <div class="music-player" id="music-player-box">
-        <button onclick="prevSong()" title="Anterior">⏮</button>
-        <button id="play-pause-btn" onclick="togglePlay()" title="Reproducir / Pausar">▶️</button>
-        <button onclick="nextSong()" title="Siguiente">⏭</button>
-        <div class="music-info">
-            <span class="music-tag" id="music-tag-label">Reproduce tu canción ❤️</span>
-            <span id="song-title">El Comienzo Nuevo - Kevin G</span>
+        <div class="lyrics-drawer" id="lyrics-drawer">
+            <div class="lyrics-header">
+                <span class="lyrics-heading" id="lyrics-drawer-title">Letra • El Comienzo Nuevo (Autor: Kevin G)</span>
+                <button type="button" class="lyrics-switch-btn" id="lyrics-switch-btn" onclick="irALetraExclusiva()" style="display:none;">Ir a tu canción</button>
+            </div>
+            <div class="lyrics-text" id="lyrics-drawer-body"></div>
         </div>
-        <button class="btn-exclusive-song" onclick="reproducirCancionExclusiva()">Reproduce tu canción</button>
-        <audio id="audio-player" autoplay preload="auto"></audio>
+
+        <div class="music-top-row">
+            <button type="button" onclick="prevSong()" title="Anterior">⏮</button>
+            <button type="button" id="play-pause-btn" onclick="togglePlay()" title="Reproducir / Pausar">▶️</button>
+            <button type="button" onclick="nextSong()" title="Siguiente">⏭</button>
+            <div class="music-info" onclick="toggleLyricsDrawer()" title="Toca para ver la letra">
+                <span class="music-tag" id="music-tag-label">Hecha para ti ❤️</span>
+                <div class="marquee-viewport" id="marquee-viewport">
+                    <div class="marquee-track" id="marquee-track">
+                        <span class="song-title-item" id="song-title-main">El Comienzo Nuevo — Autor: Kevin G</span>
+                        <span class="song-title-item" id="song-title-clone" aria-hidden="true">El Comienzo Nuevo — Autor: Kevin G</span>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn-lyrics-toggle" id="btn-lyrics-toggle" onclick="toggleLyricsDrawer()">Letra de tu canción</button>
+            <audio id="audio-player" autoplay preload="auto"></audio>
+        </div>
+
+        <div class="music-progress-row">
+            <span class="music-time" id="current-time-label">0:00</span>
+            <input type="range" id="seek-bar" class="music-seek-bar" min="0" max="100" value="0" step="0.1" aria-label="Adelantar o retroceder canción">
+            <span class="music-time" id="duration-time-label">0:00</span>
+        </div>
     </div>
 
     <!-- AUDIO DE FONDO DEL PAPA LEÓN XIV -->
@@ -990,30 +1163,194 @@
         actualizarSlide();
 
         // ==========================================
-        // 2. CONFIGURACIÓN DEL SETLIST MUSICAL
+        // 2. CONFIGURACIÓN DEL SETLIST MUSICAL, PROGRESO Y LETRA
         // ==========================================
+        const letraCancionExclusiva = `Rubí...
+Ya venía enamorándome de ti tiempo atrás,
+y este cinco de enero cumpliríamos dos años desde que nos dijimos que sí.
+Hoy solo quiero cantarte lo que me nace del alma.
+
+Antes, si algo se rompía, yo solía alejarme y seguir sin mirar,
+cerraba el corazón y aprendía a soltar.
+Pero llegaste tú y todo en mí cambió de color,
+nadie me hizo sentir tan vivo, nadie me enseñó a amar como tú, mi amor.
+
+Este tiempo en silencio fue un espejo frente a mi verdad,
+de la mano de Dios vi mis fallas, lo que no supe cuidar.
+No vengo con excusas ni a fingir que fui perfecto ayer,
+vengo con el alma abierta, porque en cada latido te vuelvo a escoger.
+
+Porque eres tú, Rubí, mi chinita hermosa,
+mi princesa bella, mi más linda bendición.
+A tus veintidós, brillando en el Santa Rosa,
+de Chiclayo y de San Marcos, dueña de mi corazón.
+Déjame abrazarte y curar cada herida,
+demostrarte con hechos que aquí me quedo a amar,
+que este cinco de enero no sea una despedida,
+sino el comienzo nuevo de volvernos a encontrar.
+
+Cómo extraño el instante en que te engreías conmigo,
+con esa bembita dulce que me hace suspirar.
+Aquel San Valentín donde me casé contigo,
+y en Huancaya abrazados viendo el río brillar.
+
+Nos faltan tantos viajes, tantos cielos por mirar,
+tantas mesas y sabores por salir a descubrir.
+En silencio, junto a Dios, entendí cómo amarte de verdad,
+a cuidar lo que más quiero... y lo que más quiero eres tú, Rubí.
+
+Porque eres tú, Rubí, mi chinita hermosa,
+mi princesa bella, mi más linda bendición.
+A tus veintidós, brillando en el Santa Rosa,
+de Chiclayo y de San Marcos, dueña de mi corazón.
+Déjame abrazarte y curar cada herida,
+demostrarte con hechos que aquí me quedo a amar,
+que este cinco de enero no sea una despedida,
+sino el comienzo nuevo de volvernos a encontrar.
+
+Mi chinita hermosa, mi princesa...
+Este cinco de enero te vuelvo a elegir.
+Con todo mi corazón...
+te amo, Rubí.`.trim();
+
         const playlist = [
-            { title: "El Comienzo Nuevo - Kevin G", file: "El Comienzo Nuevo - Kevin G.mp3", exclusiva: true },
-            { title: "No te apartes de mi - Vicentico", file: "No te apartes de mi- Vicentico.mp3", exclusiva: false },
-            { title: "Perderme Contigo - Bacilos", file: "Perderme Contigo - Bacilos.mp3", exclusiva: false },
-            { title: "M.A.I - Milo J", file: "M.A.I - Milo J.mp3", exclusiva: false },
-            { title: "La Gata Bajo La Lluvia - Mario y sus modales", file: "La Gata Bajo La Lluvia - Mario y sus modales.mp3", exclusiva: false },
-            { title: "Agosto - Bad Bunny", file: "Agosto - Bad Bunny.mp3", exclusiva: false }
+            {
+                displayLine: "El Comienzo Nuevo — Autor: Kevin G",
+                title: "El Comienzo Nuevo",
+                author: "Autor: Kevin G",
+                file: "El Comienzo Nuevo - Kevin G.mp3",
+                exclusiva: true,
+                lyrics: letraCancionExclusiva
+            },
+            {
+                displayLine: "No te apartes de mi — Vicentico",
+                title: "No te apartes de mi",
+                author: "Vicentico",
+                file: "No te apartes de mi- Vicentico.mp3",
+                exclusiva: false,
+                lyrics: "Esta sección muestra la letra de tu canción exclusiva \"El Comienzo Nuevo\" (Autor: Kevin G). Toca \"Ir a tu canción\" para cambiar a ella."
+            },
+            {
+                displayLine: "Perderme Contigo — Bacilos",
+                title: "Perderme Contigo",
+                author: "Bacilos",
+                file: "Perderme Contigo - Bacilos.mp3",
+                exclusiva: false,
+                lyrics: "Esta sección muestra la letra de tu canción exclusiva \"El Comienzo Nuevo\" (Autor: Kevin G). Toca \"Ir a tu canción\" para cambiar a ella."
+            },
+            {
+                displayLine: "M.A.I — Milo J",
+                title: "M.A.I",
+                author: "Milo J",
+                file: "M.A.I - Milo J.mp3",
+                exclusiva: false,
+                lyrics: "Esta sección muestra la letra de tu canción exclusiva \"El Comienzo Nuevo\" (Autor: Kevin G). Toca \"Ir a tu canción\" para cambiar a ella."
+            },
+            {
+                displayLine: "La Gata Bajo La Lluvia — Mario y sus modales",
+                title: "La Gata Bajo La Lluvia",
+                author: "Mario y sus modales",
+                file: "La Gata Bajo La Lluvia - Mario y sus modales.mp3",
+                exclusiva: false,
+                lyrics: "Esta sección muestra la letra de tu canción exclusiva \"El Comienzo Nuevo\" (Autor: Kevin G). Toca \"Ir a tu canción\" para cambiar a ella."
+            },
+            {
+                displayLine: "Agosto — Bad Bunny",
+                title: "Agosto",
+                author: "Bad Bunny",
+                file: "Agosto - Bad Bunny.mp3",
+                exclusiva: false,
+                lyrics: "Esta sección muestra la letra de tu canción exclusiva \"El Comienzo Nuevo\" (Autor: Kevin G). Toca \"Ir a tu canción\" para cambiar a ella."
+            }
         ];
+
         let currentSong = 0;
         let inicioForzadoHecho = false;
+        let arrastrandoBarra = false;
+
         const audio = document.getElementById('audio-player');
-        const songTitle = document.getElementById('song-title');
+        const marqueeViewport = document.getElementById('marquee-viewport');
+        const marqueeTrack = document.getElementById('marquee-track');
+        const songTitleMain = document.getElementById('song-title-main');
+        const songTitleClone = document.getElementById('song-title-clone');
         const musicTagLabel = document.getElementById('music-tag-label');
         const playBtn = document.getElementById('play-pause-btn');
+        const seekBar = document.getElementById('seek-bar');
+        const currentTimeLabel = document.getElementById('current-time-label');
+        const durationTimeLabel = document.getElementById('duration-time-label');
+        const lyricsDrawer = document.getElementById('lyrics-drawer');
+        const lyricsDrawerTitle = document.getElementById('lyrics-drawer-title');
+        const lyricsDrawerBody = document.getElementById('lyrics-drawer-body');
+        const lyricsSwitchBtn = document.getElementById('lyrics-switch-btn');
+        const btnLyricsToggle = document.getElementById('btn-lyrics-toggle');
+
+        function evaluarDesplazamientoTitulo() {
+            marqueeTrack.classList.remove("scrolling");
+            songTitleClone.style.display = "none";
+            requestAnimationFrame(() => {
+                const anchoTexto = songTitleMain.scrollWidth;
+                const anchoCaja = marqueeViewport.clientWidth;
+                if (anchoTexto > anchoCaja + 4) {
+                    songTitleClone.style.display = "inline-block";
+                    marqueeTrack.classList.add("scrolling");
+                }
+            });
+        }
+
+        function formatearSegundos(seg) {
+            if (!isFinite(seg) || seg < 0) return "0:00";
+            const total = Math.floor(seg);
+            const min = Math.floor(total / 60);
+            const rest = total % 60;
+            return `${min}:${rest < 10 ? "0" : ""}${rest}`;
+        }
+
+        function actualizarProgresoVisual(actualSeg, duracionSeg) {
+            const seguraDuracion = isFinite(duracionSeg) && duracionSeg > 0 ? duracionSeg : 0;
+            const seguroActual = Math.min(Math.max(actualSeg || 0, 0), seguraDuracion || actualSeg || 0);
+            const pct = seguraDuracion > 0 ? (seguroActual / seguraDuracion) * 100 : 0;
+
+            currentTimeLabel.textContent = formatearSegundos(seguroActual);
+            durationTimeLabel.textContent = seguraDuracion > 0 ? formatearSegundos(seguraDuracion) : "0:00";
+
+            if (!arrastrandoBarra) {
+                seekBar.value = pct;
+            }
+            seekBar.style.setProperty("--progress", `${pct}%`);
+        }
+
+        function actualizarContenidoLetra(cancion) {
+            lyricsDrawerTitle.innerHTML = formatearEmojisRectos(`Letra • ${cancion.displayLine}`);
+            lyricsDrawerBody.innerHTML = formatearEmojisRectos(cancion.lyrics || "");
+            lyricsSwitchBtn.style.display = cancion.exclusiva ? "none" : "inline-block";
+        }
+
+        function toggleLyricsDrawer() {
+            const estaAbierto = lyricsDrawer.classList.toggle("open");
+            btnLyricsToggle.classList.toggle("active", estaAbierto);
+            btnLyricsToggle.textContent = estaAbierto ? "Ocultar letra" : "Letra de tu canción";
+        }
+
+        function irALetraExclusiva() {
+            loadSong(0, true);
+            lyricsDrawer.classList.add("open");
+            btnLyricsToggle.classList.add("active");
+            btnLyricsToggle.textContent = "Ocultar letra";
+        }
 
         function actualizarEtiquetaCancion(cancion) {
-            songTitle.innerHTML = formatearEmojisRectos(cancion.title);
+            const htmlLinea = formatearEmojisRectos(cancion.displayLine);
+            songTitleMain.innerHTML = htmlLinea;
+            songTitleClone.innerHTML = htmlLinea;
             if (cancion.exclusiva) {
-                musicTagLabel.innerHTML = formatearEmojisRectos("Reproduce tu canción • Hecha para ti");
+                musicTagLabel.innerHTML = formatearEmojisRectos("Hecha para ti ❤️");
+                btnLyricsToggle.textContent = lyricsDrawer.classList.contains("open") ? "Ocultar letra" : "Letra de tu canción";
             } else {
                 musicTagLabel.innerHTML = formatearEmojisRectos("Setlist para ti");
+                btnLyricsToggle.textContent = lyricsDrawer.classList.contains("open") ? "Ocultar letra" : "Letra";
             }
+            actualizarContenidoLetra(cancion);
+            evaluarDesplazamientoTitulo();
         }
 
         function intentarReproducir() {
@@ -1033,6 +1370,7 @@
             currentSong = index;
             const cancion = playlist[index];
             actualizarEtiquetaCancion(cancion);
+            actualizarProgresoVisual(0, 0);
             audio.src = encodeURI(cancion.file);
             audio.load();
 
@@ -1041,10 +1379,6 @@
             } else {
                 playBtn.textContent = audio.paused ? "▶️" : "⏸";
             }
-        }
-
-        function reproducirCancionExclusiva() {
-            loadSong(0, true);
         }
 
         function togglePlay() {
@@ -1070,9 +1404,40 @@
             loadSong(prevIdx, true);
         }
 
+        seekBar.addEventListener("input", () => {
+            arrastrandoBarra = true;
+            const pct = parseFloat(seekBar.value) || 0;
+            const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+            const destino = (pct / 100) * dur;
+            currentTimeLabel.textContent = formatearSegundos(destino);
+            seekBar.style.setProperty("--progress", `${pct}%`);
+        });
+
+        seekBar.addEventListener("change", () => {
+            const pct = parseFloat(seekBar.value) || 0;
+            if (isFinite(audio.duration) && audio.duration > 0) {
+                audio.currentTime = (pct / 100) * audio.duration;
+            }
+            arrastrandoBarra = false;
+        });
+
+        audio.addEventListener('loadedmetadata', () => {
+            actualizarProgresoVisual(audio.currentTime, audio.duration);
+        });
+
+        audio.addEventListener('durationchange', () => {
+            actualizarProgresoVisual(audio.currentTime, audio.duration);
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            actualizarProgresoVisual(audio.currentTime, audio.duration);
+        });
+
         audio.addEventListener('play', () => { playBtn.textContent = "⏸"; });
         audio.addEventListener('pause', () => { playBtn.textContent = "▶️"; });
         audio.addEventListener('ended', nextSong);
+
+        window.addEventListener('resize', evaluarDesplazamientoTitulo);
 
         window.addEventListener('DOMContentLoaded', () => {
             loadSong(0, true);
@@ -1080,6 +1445,7 @@
         });
         window.addEventListener('load', () => {
             enderezarEmojisEnDOM(document.body);
+            evaluarDesplazamientoTitulo();
             if (audio.paused) {
                 intentarReproducir();
             }
